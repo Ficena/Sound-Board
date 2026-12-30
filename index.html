@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tabletop Soundboard</title>
+  <style>
+    :root {
+      --bg: #0f1419;
+      --panel: #171e26;
+      --panel-2: #1e2732;
+      --border: #2e3b48;
+      --text: #e6edf3;
+      --muted: #93a4b5;
+      --accent: #e0b35a;
+      --accent-dark: #9e7932;
+      --ok: #3fb950;
+      --warn: #d29922;
+      --err: #f85149;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+      min-height: 100dvh;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(15, 20, 25, 0.96);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 { font-size: 18px; color: var(--accent); font-weight: 700; }
+    .brand p { font-size: 12px; color: var(--muted); }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.primary { background: var(--accent); color: #14191e; border-color: var(--accent); }
+    .btn.danger { border-color: rgba(248, 81, 73, 0.5); color: #ff8b85; }
+    .btn.small { padding: 4px 8px; font-size: 11px; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr) 300px;
+      gap: 14px;
+      padding: 14px 16px 32px;
+      align-items: start;
+    }
+    @media (max-width: 1120px) {
+      .layout { grid-template-columns: 260px minmax(0, 1fr); }
+      .right-col { grid-column: 1 / -1; position: static; }
+    }
+    @media (max-width: 780px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .right-col { position: sticky; top: 72px; }
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+    }
+    .group { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid rgba(46, 59, 72, 0.65); }
+    .group:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+    .group-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 11px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .search {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    .search:focus { border-color: var(--accent); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .chip.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(224, 179, 90, 0.14);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    .slider-row { margin-bottom: 10px; }
+    .slider-row:last-child { margin-bottom: 0; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .center-col { display: flex; flex-direction: column; gap: 14px; }
+    .active-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .active-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(224, 179, 90, 0.14);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .active-chip button {
+      background: none;
+      border: none;
+      color: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+
+    .deck-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .deck-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 1320px) { .deck-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .deck-grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card.playing { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(224, 179, 90, 0.35); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-title { font-size: 14px; font-weight: 700; color: var(--text); }
+    .card-file { font-size: 11px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      background: var(--bg);
+    }
+    .status.ok { color: var(--ok); border-color: rgba(63, 185, 80, 0.45); }
+    .status.missing { color: var(--err); border-color: rgba(248, 81, 73, 0.45); }
+    .status.checking { color: var(--warn); border-color: rgba(210, 153, 34, 0.45); }
+
+    .card-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
+    .pinned-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .pinned-item:last-child { margin-bottom: 0; }
+    .empty { font-size: 12.5px; color: var(--muted); text-align: center; padding: 18px 10px; }
+    .note { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Tabletop Soundboard</h1>
+      <p id="statusSummary">14 MP3 slots configured in <code>audio/</code></p>
+    </div>
+    <div class="top-actions">
+      <button class="btn primary" id="checkAudioBtn" type="button">Check Audio Folder</button>
+      <button class="btn" id="stopAllBtn" type="button">Stop All</button>
+      <button class="btn" id="copyManifestBtn" type="button">Copy Manifest</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel">
+      <div class="panel-title">Filters &amp; Setup</div>
+
+      <div class="group">
+        <div class="group-label"><span>Search</span></div>
+        <input class="search" id="searchInput" type="search" placeholder="Filter by name or filename..." />
+      </div>
+
+      <div class="group">
+        <div class="group-label">
+          <span>Categories</span>
+          <button class="link-btn" id="allCategoriesBtn" type="button">All</button>
+        </div>
+        <div class="chips" id="categoryChips"></div>
+      </div>
+
+      <div class="group">
+        <div class="group-label"><span>Mode</span></div>
+        <div class="chips" id="modeChips">
+          <button class="chip active" data-mode="all" type="button">All</button>
+          <button class="chip" data-mode="loop" type="button">Loops</button>
+          <button class="chip" data-mode="oneshot" type="button">One-Shots</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-label"><span>Master Mixer</span></div>
+        <div class="slider-row">
+          <div class="slider-head"><span>Master Volume</span><span id="masterVolLabel">85%</span></div>
+          <input id="masterVol" type="range" min="0" max="100" value="85" />
+        </div>
+        <label class="chip" style="margin-top: 8px; width: 100%; justify-content: space-between; border-radius: 8px;">
+          <span>Hide pinned from deck</span>
+          <input id="hidePinnedToggle" type="checkbox" />
+        </label>
+      </div>
+
+      <p class="note">
+        Upload your 14 renamed <code>.mp3</code> files into <code>audio/</code> next to <code>index.html</code>.
+      </p>
+    </aside>
+
+    <section class="center-col">
+      <div class="panel">
+        <div class="panel-title">
+          <span>Active Audio</span>
+          <span id="activeCount" style="font-size: 12px; color: var(--muted); text-transform: none;">0 playing</span>
+        </div>
+        <div class="active-chips" id="activeChips">
+          <span class="note" style="margin-top: 0;">Nothing playing yet. Click Play on any card.</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="deck-head">
+          <div class="panel-title" style="margin-bottom: 0;">Sound Deck</div>
+          <span id="deckCount" style="font-size: 12px; color: var(--muted);">14 slots</span>
+        </div>
+        <div class="deck-grid" id="deckGrid"></div>
+      </div>
+    </section>
+
+    <aside class="panel right-col">
+      <div class="panel-title">
+        <span>Pinned Sounds</span>
+        <button class="link-btn" id="clearPinsBtn" type="button">Clear All</button>
+      </div>
+      <div id="pinnedList"></div>
+    </aside>
+  </main>
+
+  <script>
+    const CATEGORY_COLORS = {
+      "City / Town": "#58a6ff",
+      "Tavern": "#e0b35a",
+      "Shops": "#d29922",
+      "Nature / Outdoors": "#3fb950",
+      "Dungeons / Caves": "#a371f7",
+      "Combat": "#f85149"
+    };
+
+    // Exact 14 MP3 files from your latest screenshot (spaces replaced with hyphens)
+    const AUDIO_CONFIG = [
+      { id: "city-bg",          name: "City Background",        file: "audio/city-bg.mp3",          category: "City / Town",      mode: "loop" },
+      { id: "city-bg-quiet",    name: "City Background Quiet",  file: "audio/city-bg-quiet.mp3",    category: "City / Town",      mode: "loop" },
+      { id: "village-bg",       name: "Village Background",     file: "audio/village-bg.mp3",       category: "City / Town",      mode: "loop" },
+      { id: "village-bg-quiet", name: "Village BG Quiet",       file: "audio/village-bg-quiet.mp3", category: "City / Town",      mode: "loop" },
+      { id: "dock-and-harbor",  name: "Dock and Harbor",        file: "audio/dock-and-harbor.mp3",  category: "City / Town",      mode: "loop" },
+      { id: "market-bg",        name: "Market Background",      file: "audio/market-bg.mp3",        category: "Shops",            mode: "loop" },
+      { id: "tavern-bg-quiet",  name: "Tavern BG Quiet",        file: "audio/tavern-bg-quiet.mp3",  category: "Tavern",           mode: "loop" },
+      { id: "tavern-bg-loud",   name: "Tavern BG Loud",         file: "audio/tavern-bg-loud.mp3",   category: "Tavern",           mode: "loop" },
+      { id: "cups-and-plates",  name: "Cups and Plates",        file: "audio/cups-and-plates.mp3",  category: "Tavern",           mode: "oneshot" },
+      { id: "bard-1",           name: "Bard 1",                 file: "audio/bard-1.mp3",           category: "Tavern",           mode: "loop" },
+      { id: "bard-2",           name: "Bard 2",                 file: "audio/bard-2.mp3",           category: "Tavern",           mode: "loop" },
+      { id: "forest-bg",        name: "Forest Background",      file: "audio/forest-bg.mp3",        category: "Nature / Outdoors", mode: "loop" },
+      { id: "dungeon-bg",       name: "Dungeon Background",     file: "audio/dungeon-bg.mp3",       category: "Dungeons / Caves", mode: "loop" },
+      { id: "combat",           name: "Combat",                 file: "audio/combat.mp3",           category: "Combat",           mode: "loop" }
+    ];
+
+    const STORAGE_KEY = "tabletop_soundboard_14_v1";
+    const state = {
+      search: "",
+      categories: new Set(Object.keys(CATEGORY_COLORS)),
+      mode: "all",
+      masterVol: 0.85,
+      hidePinned: false,
+      pinned: [],
+      volumes: {},
+      fileStatus: {}
+    };
+
+    const players = new Map();
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        if (Array.isArray(saved.pinned)) state.pinned = saved.pinned;
+        if (saved.volumes && typeof saved.volumes === "object") state.volumes = saved.volumes;
+        if (typeof saved.masterVol === "number") state.masterVol = saved.masterVol;
+        if (typeof saved.hidePinned === "boolean") state.hidePinned = saved.hidePinned;
+      } catch (_) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          pinned: state.pinned,
+          volumes: state.volumes,
+          masterVol: state.masterVol,
+          hidePinned: state.hidePinned
+        }));
+      } catch (_) {}
+    }
+
+    function getVolume(id) {
+      return typeof state.volumes[id] === "number" ? state.volumes[id] : 0.8;
+    }
+
+    function getOrCreateAudio(item) {
+      let audio = players.get(item.id);
+      if (!audio) {
+        audio = new Audio(item.file);
+        audio.loop = item.mode === "loop";
+        audio.preload = "none";
+        audio.addEventListener("ended", () => {
+          if (item.mode === "oneshot") renderAll();
+        });
+        players.set(item.id, audio);
+      }
+      audio.volume = Math.min(1, Math.max(0, getVolume(item.id) * state.masterVol));
+      return audio;
+    }
+
+    function togglePlay(id) {
+      const item = AUDIO_CONFIG.find(x => x.id === id);
+      if (!item) return;
+      const audio = getOrCreateAudio(item);
+      if (!audio.paused) {
+        audio.pause();
+        audio.currentTime = 0;
+      } else {
+        if (item.mode === "oneshot") audio.currentTime = 0;
+        audio.play().then(() => {
+          state.fileStatus[id] = "ok";
+          renderAll();
+        }).catch(() => {
+          state.fileStatus[id] = "missing";
+          renderAll();
+        });
+      }
+      renderAll();
+    }
+
+    function stopAll() {
+      players.forEach(audio => {
+        audio.pause();
+        audio.currentTime = 0;
+      });
+      renderAll();
+    }
+
+    function setTrackVolume(id, vol) {
+      state.volumes[id] = vol;
+      saveState();
+      const audio = players.get(id);
+      if (audio) audio.volume = Math.min(1, Math.max(0, vol * state.masterVol));
+    }
+
+    function togglePin(id) {
+      if (state.pinned.includes(id)) {
+        state.pinned = state.pinned.filter(x => x !== id);
+      } else {
+        state.pinned.push(id);
+      }
+      saveState();
+      renderAll();
+    }
+
+    async function checkAudioFolder() {
+      AUDIO_CONFIG.forEach(item => { state.fileStatus[item.id] = "checking"; });
+      renderDeck();
+
+      await Promise.all(AUDIO_CONFIG.map(async item => {
+        try {
+          const res = await fetch(item.file, { method: "HEAD", cache: "no-store" });
+          if (res.ok) {
+            state.fileStatus[item.id] = "ok";
+            return;
+          }
+        } catch (_) {}
+        try {
+          const res = await fetch(item.file, { method: "GET", headers: { Range: "bytes=0-1" }, cache: "no-store" });
+          state.fileStatus[item.id] = (res.ok || res.status === 206) ? "ok" : "missing";
+        } catch (_) {
+          state.fileStatus[item.id] = "missing";
+        }
+      }));
+
+      const readyCount = Object.values(state.fileStatus).filter(s => s === "ok").length;
+      document.getElementById("statusSummary").innerHTML =
+        `${readyCount} / ${AUDIO_CONFIG.length} files found in <code>audio/</code>`;
+      renderDeck();
+      renderPinned();
+    }
+
+    function renderCategoryChips() {
+      const wrap = document.getElementById("categoryChips");
+      wrap.innerHTML = "";
+      Object.entries(CATEGORY_COLORS).forEach(([cat, color]) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (state.categories.has(cat) ? " active" : "");
+        btn.innerHTML = `<span class="dot" style="background:${color}"></span>${cat}`;
+        btn.addEventListener("click", () => {
+          if (state.categories.has(cat)) state.categories.delete(cat);
+          else state.categories.add(cat);
+          renderCategoryChips();
+          renderDeck();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderActive() {
+      const playing = AUDIO_CONFIG.filter(item => {
+        const audio = players.get(item.id);
+        return audio && !audio.paused;
+      });
+      document.getElementById("activeCount").textContent = `${playing.length} playing`;
+      const container = document.getElementById("activeChips");
+      if (!playing.length) {
+        container.innerHTML = `<span class="note" style="margin-top:0;">Nothing playing yet. Click Play on any card.</span>`;
+        return;
+      }
+      container.innerHTML = "";
+      playing.forEach(item => {
+        const chip = document.createElement("span");
+        chip.className = "active-chip";
+        chip.innerHTML = `${item.name} <button type="button" title="Stop">×</button>`;
+        chip.querySelector("button").addEventListener("click", () => togglePlay(item.id));
+        container.appendChild(chip);
+      });
+    }
+
+    function renderDeck() {
+      const q = state.search.trim().toLowerCase();
+      const items = AUDIO_CONFIG.filter(item => {
+        if (!state.categories.has(item.category)) return false;
+        if (state.mode !== "all" && item.mode !== state.mode) return false;
+        if (state.hidePinned && state.pinned.includes(item.id)) return false;
+        if (q && !item.name.toLowerCase().includes(q) && !item.file.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById("deckCount").textContent = `${items.length} of ${AUDIO_CONFIG.length} slots`;
+      const grid = document.getElementById("deckGrid");
+      grid.innerHTML = "";
+
+      if (!items.length) {
+        grid.innerHTML = `<div class="empty" style="grid-column:1/-1;">No tracks match your current filters.</div>`;
+        return;
+      }
+
+      items.forEach(item => {
+        const audio = players.get(item.id);
+        const isPlaying = !!(audio && !audio.paused);
+        const st = state.fileStatus[item.id] || "unchecked";
+        const isPinned = state.pinned.includes(item.id);
+        const vol = Math.round(getVolume(item.id) * 100);
+
+        const card = document.createElement("div");
+        card.className = "card" + (isPlaying ? " playing" : "");
+        card.innerHTML = `
+          <div class="card-top">
+            <div>
+              <div class="card-title">${item.name}</div>
+              <div class="card-file">${item.file}</div>
+            </div>
+            <span class="badge status ${st === "ok" ? "ok" : st === "missing" ? "missing" : st === "checking" ? "checking" : ""}">${st}</span>
+          </div>
+          <div class="badges">
+            <span class="badge" style="border-color:${CATEGORY_COLORS[item.category]}66;color:${CATEGORY_COLORS[item.category]}">${item.category}</span>
+            <span class="badge">${item.mode === "loop" ? "Loop" : "One-Shot"}</span>
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>Volume</span><span>${vol}%</span></div>
+            <input type="range" min="0" max="100" value="${vol}" />
+          </div>
+          <div class="card-actions">
+            <button class="btn small ${isPlaying ? "primary" : ""}" type="button">${isPlaying ? "Stop" : "Play"}</button>
+            <button class="btn small" type="button">${isPinned ? "Pinned" : "Pin"}</button>
+          </div>
+        `;
+
+        const slider = card.querySelector('input[type="range"]');
+        const volLabel = card.querySelector(".slider-head span:last-child");
+        slider.addEventListener("input", () => {
+          volLabel.textContent = `${slider.value}%`;
+          setTrackVolume(item.id, Number(slider.value) / 100);
+        });
+
+        const [playBtn, pinBtn] = card.querySelectorAll(".card-actions button");
+        playBtn.addEventListener("click", () => togglePlay(item.id));
+        pinBtn.addEventListener("click", () => togglePin(item.id));
+
+        grid.appendChild(card);
+      });
+    }
+
+    function renderPinned() {
+      const list = document.getElementById("pinnedList");
+      if (!state.pinned.length) {
+        list.innerHTML = `<div class="empty">Pin tracks here to keep your active session mix within reach.</div>`;
+        return;
+      }
+      list.innerHTML = "";
+      state.pinned.forEach(id => {
+        const item = AUDIO_CONFIG.find(x => x.id === id);
+        if (!item) return;
+        const audio = players.get(item.id);
+        const isPlaying = !!(audio && !audio.paused);
+        const vol = Math.round(getVolume(item.id) * 100);
+
+        const row = document.createElement("div");
+        row.className = "pinned-item";
+        row.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong style="font-size:13px;">${item.name}</strong>
+            <span class="badge">${item.category}</span>
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span>Volume</span><span>${vol}%</span></div>
+            <input type="range" min="0" max="100" value="${vol}" />
+          </div>
+          <div class="card-actions">
+            <button class="btn small ${isPlaying ? "primary" : ""}" type="button">${isPlaying ? "Stop" : "Play"}</button>
+            <button class="btn small danger" type="button">Unpin</button>
+          </div>
+        `;
+        const slider = row.querySelector('input[type="range"]');
+        const label = row.querySelector(".slider-head span:last-child");
+        slider.addEventListener("input", () => {
+          label.textContent = `${slider.value}%`;
+          setTrackVolume(item.id, Number(slider.value) / 100);
+        });
+        const [playBtn, unpinBtn] = row.querySelectorAll(".card-actions button");
+        playBtn.addEventListener("click", () => togglePlay(item.id));
+        unpinBtn.addEventListener("click", () => togglePin(item.id));
+        list.appendChild(row);
+      });
+    }
+
+    function renderAll() {
+      renderActive();
+      renderDeck();
+      renderPinned();
+    }
+
+    loadState();
+    document.getElementById("masterVol").value = Math.round(state.masterVol * 100);
+    document.getElementById("masterVolLabel").textContent = `${Math.round(state.masterVol * 100)}%`;
+    document.getElementById("hidePinnedToggle").checked = state.hidePinned;
+
+    renderCategoryChips();
+    renderAll();
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+      state.search = e.target.value;
+      renderDeck();
+    });
+    document.getElementById("allCategoriesBtn").addEventListener("click", () => {
+      state.categories = new Set(Object.keys(CATEGORY_COLORS));
+      renderCategoryChips();
+      renderDeck();
+    });
+    document.querySelectorAll("#modeChips .chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.mode = btn.dataset.mode;
+        document.querySelectorAll("#modeChips .chip").forEach(b => b.classList.toggle("active", b === btn));
+        renderDeck();
+      });
+    });
+    document.getElementById("masterVol").addEventListener("input", e => {
+      state.masterVol = Number(e.target.value) / 100;
+      document.getElementById("masterVolLabel").textContent = `${e.target.value}%`;
+      saveState();
+      players.forEach((audio, id) => {
+        audio.volume = Math.min(1, Math.max(0, getVolume(id) * state.masterVol));
+      });
+    });
+    document.getElementById("hidePinnedToggle").addEventListener("change", e => {
+      state.hidePinned = e.target.checked;
+      saveState();
+      renderDeck();
+    });
+    document.getElementById("stopAllBtn").addEventListener("click", stopAll);
+    document.getElementById("checkAudioBtn").addEventListener("click", checkAudioFolder);
+    document.getElementById("clearPinsBtn").addEventListener("click", () => {
+      state.pinned = [];
+      saveState();
+      renderAll();
+    });
+    document.getElementById("copyManifestBtn").addEventListener("click", async () => {
+      const text = JSON.stringify(AUDIO_CONFIG, null, 2);
+      try {
+        await navigator.clipboard.writeText(text);
+        document.getElementById("copyManifestBtn").textContent = "Copied!";
+        setTimeout(() => { document.getElementById("copyManifestBtn").textContent = "Copy Manifest"; }, 1400);
+      } catch (_) {}
+    });
+  </script>
+</body>
+</html>
