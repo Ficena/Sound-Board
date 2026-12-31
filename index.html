@@ -13,7 +13,6 @@
       --text: #e6edf3;
       --muted: #93a4b5;
       --accent: #e0b35a;
-      --accent-dark: #9e7932;
       --ok: #3fb950;
       --warn: #d29922;
       --err: #f85149;
@@ -59,7 +58,7 @@
     .btn:hover { border-color: var(--accent); color: var(--accent); }
     .btn.primary { background: var(--accent); color: #14191e; border-color: var(--accent); }
     .btn.danger { border-color: rgba(248, 81, 73, 0.5); color: #ff8b85; }
-    .btn.small { padding: 4px 8px; font-size: 11px; }
+    .btn.small { padding: 5px 10px; font-size: 11.5px; }
 
     .layout {
       display: grid;
@@ -107,6 +106,7 @@
       letter-spacing: 0.04em;
       margin-bottom: 8px;
     }
+    .group-links { display: flex; gap: 8px; }
     .link-btn {
       background: none;
       border: none;
@@ -149,22 +149,24 @@
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 
-    .slider-row { margin-bottom: 10px; }
+    .slider-row { margin-bottom: 8px; }
     .slider-row:last-child { margin-bottom: 0; }
-    .slider-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-bottom: 3px; }
     input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
 
     .center-col { display: flex; flex-direction: column; gap: 14px; }
-    .active-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+    /* Active Audio + Animated Bars */
+    .active-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     .active-chip {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       background: rgba(224, 179, 90, 0.14);
       border: 1px solid var(--accent);
       color: var(--accent);
       border-radius: 999px;
-      padding: 4px 10px;
+      padding: 5px 11px;
       font-size: 12px;
       font-weight: 600;
     }
@@ -176,23 +178,49 @@
       cursor: pointer;
       padding: 0 2px;
     }
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 14px;
+      width: 18px;
+    }
+    .eq-bars span {
+      flex: 1;
+      background: var(--accent);
+      border-radius: 2px;
+      height: 4px;
+      animation: eqBounce 0.9s ease-in-out infinite;
+    }
+    .eq-bars span:nth-child(2) { animation-delay: 0.18s; }
+    .eq-bars span:nth-child(3) { animation-delay: 0.36s; }
+    .eq-bars span:nth-child(4) { animation-delay: 0.54s; }
+    @keyframes eqBounce {
+      0%, 100% { height: 3px; opacity: 0.55; }
+      50% { height: 14px; opacity: 1; }
+    }
 
+    /* Sound Deck List Pattern */
     .deck-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
-    .deck-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-    @media (max-width: 1320px) { .deck-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @media (max-width: 640px) { .deck-grid { grid-template-columns: 1fr; } }
+    .deck-list { display: flex; flex-direction: column; gap: 8px; }
 
-    .card {
+    .row-card {
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      padding: 11px 14px;
+      display: grid;
+      grid-template-columns: minmax(190px, 1.4fr) minmax(130px, 1fr) auto;
+      gap: 12px;
+      align-items: center;
     }
-    .card.playing { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(224, 179, 90, 0.35); }
-    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .row-card.playing { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(224, 179, 90, 0.35); }
+    @media (max-width: 960px) {
+      .row-card { grid-template-columns: 1fr; }
+    }
+
+    .row-meta { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .row-title-line { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
     .card-title { font-size: 14px; font-weight: 700; color: var(--text); }
     .card-file { font-size: 11px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 
@@ -211,7 +239,9 @@
     .status.missing { color: var(--err); border-color: rgba(248, 81, 73, 0.45); }
     .status.checking { color: var(--warn); border-color: rgba(210, 153, 34, 0.45); }
 
-    .card-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
+    .row-vol { min-width: 130px; }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
     .pinned-item {
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -232,7 +262,7 @@
   <header class="topbar">
     <div class="brand">
       <h1>Tabletop Soundboard</h1>
-      <p id="statusSummary">14 MP3 slots configured in <code>audio/</code></p>
+      <p id="statusSummary">20 MP3 slots configured in <code>audio/</code></p>
     </div>
     <div class="top-actions">
       <button class="btn primary" id="checkAudioBtn" type="button">Check Audio Folder</button>
@@ -253,7 +283,10 @@
       <div class="group">
         <div class="group-label">
           <span>Categories</span>
-          <button class="link-btn" id="allCategoriesBtn" type="button">All</button>
+          <span class="group-links">
+            <button class="link-btn" id="allCategoriesBtn" type="button">All</button>
+            <button class="link-btn" id="noneCategoriesBtn" type="button">None</button>
+          </span>
         </div>
         <div class="chips" id="categoryChips"></div>
       </div>
@@ -280,7 +313,7 @@
       </div>
 
       <p class="note">
-        Upload your 14 renamed <code>.mp3</code> files into <code>audio/</code> next to <code>index.html</code>.
+        Upload all 20 hyphenated <code>.mp3</code> files into <code>audio/</code> next to <code>index.html</code>.
       </p>
     </aside>
 
@@ -291,16 +324,16 @@
           <span id="activeCount" style="font-size: 12px; color: var(--muted); text-transform: none;">0 playing</span>
         </div>
         <div class="active-chips" id="activeChips">
-          <span class="note" style="margin-top: 0;">Nothing playing yet. Click Play on any card.</span>
+          <span class="note" style="margin-top: 0;">Nothing playing yet. Click Play on any track.</span>
         </div>
       </div>
 
       <div class="panel">
         <div class="deck-head">
           <div class="panel-title" style="margin-bottom: 0;">Sound Deck</div>
-          <span id="deckCount" style="font-size: 12px; color: var(--muted);">14 slots</span>
+          <span id="deckCount" style="font-size: 12px; color: var(--muted);">20 slots</span>
         </div>
-        <div class="deck-grid" id="deckGrid"></div>
+        <div class="deck-list" id="deckList"></div>
       </div>
     </section>
 
@@ -317,13 +350,13 @@
     const CATEGORY_COLORS = {
       "City / Town": "#58a6ff",
       "Tavern": "#e0b35a",
+      "Music": "#56d4dd",
       "Shops": "#d29922",
-      "Nature / Outdoors": "#3fb950",
       "Dungeons / Caves": "#a371f7",
+      "Nature / Outdoors": "#3fb950",
       "Combat": "#f85149"
     };
 
-    // Exact 14 MP3 files from your latest screenshot (spaces replaced with hyphens)
     const AUDIO_CONFIG = [
       { id: "city-bg",          name: "City Background",        file: "audio/city-bg.mp3",          category: "City / Town",      mode: "loop" },
       { id: "city-bg-quiet",    name: "City Background Quiet",  file: "audio/city-bg-quiet.mp3",    category: "City / Town",      mode: "loop" },
@@ -336,12 +369,18 @@
       { id: "cups-and-plates",  name: "Cups and Plates",        file: "audio/cups-and-plates.mp3",  category: "Tavern",           mode: "oneshot" },
       { id: "bard-1",           name: "Bard 1",                 file: "audio/bard-1.mp3",           category: "Tavern",           mode: "loop" },
       { id: "bard-2",           name: "Bard 2",                 file: "audio/bard-2.mp3",           category: "Tavern",           mode: "loop" },
-      { id: "forest-bg",        name: "Forest Background",      file: "audio/forest-bg.mp3",        category: "Nature / Outdoors", mode: "loop" },
+      { id: "ambient-bg",       name: "Ambient Background",     file: "audio/ambient-bg.mp3",       category: "Music",            mode: "loop" },
+      { id: "eerie",            name: "Eerie",                  file: "audio/eerie.mp3",            category: "Dungeons / Caves", mode: "loop" },
       { id: "dungeon-bg",       name: "Dungeon Background",     file: "audio/dungeon-bg.mp3",       category: "Dungeons / Caves", mode: "loop" },
-      { id: "combat",           name: "Combat",                 file: "audio/combat.mp3",           category: "Combat",           mode: "loop" }
+      { id: "forest-bg",        name: "Forest Background",      file: "audio/forest-bg.mp3",        category: "Nature / Outdoors", mode: "loop" },
+      { id: "thunderstorm",     name: "Thunderstorm",           file: "audio/thunderstorm.mp3",     category: "Nature / Outdoors", mode: "loop" },
+      { id: "light-rain",       name: "Light Rain",             file: "audio/light-rain.mp3",       category: "Nature / Outdoors", mode: "loop" },
+      { id: "birds-bg",         name: "Birds Background",       file: "audio/birds-bg.mp3",         category: "Nature / Outdoors", mode: "loop" },
+      { id: "combat",           name: "Combat",                 file: "audio/combat.mp3",           category: "Combat",           mode: "loop" },
+      { id: "action",           name: "Action",                 file: "audio/action.mp3",           category: "Combat",           mode: "loop" }
     ];
 
-    const STORAGE_KEY = "tabletop_soundboard_14_v1";
+    const STORAGE_KEY = "tabletop_soundboard_20_v1";
     const state = {
       search: "",
       categories: new Set(Object.keys(CATEGORY_COLORS)),
@@ -493,14 +532,18 @@
       document.getElementById("activeCount").textContent = `${playing.length} playing`;
       const container = document.getElementById("activeChips");
       if (!playing.length) {
-        container.innerHTML = `<span class="note" style="margin-top:0;">Nothing playing yet. Click Play on any card.</span>`;
+        container.innerHTML = `<span class="note" style="margin-top:0;">Nothing playing yet. Click Play on any track.</span>`;
         return;
       }
       container.innerHTML = "";
       playing.forEach(item => {
         const chip = document.createElement("span");
         chip.className = "active-chip";
-        chip.innerHTML = `${item.name} <button type="button" title="Stop">×</button>`;
+        chip.innerHTML = `
+          <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+          <span>${item.name}</span>
+          <button type="button" title="Stop">×</button>
+        `;
         chip.querySelector("button").addEventListener("click", () => togglePlay(item.id));
         container.appendChild(chip);
       });
@@ -517,11 +560,11 @@
       });
 
       document.getElementById("deckCount").textContent = `${items.length} of ${AUDIO_CONFIG.length} slots`;
-      const grid = document.getElementById("deckGrid");
-      grid.innerHTML = "";
+      const list = document.getElementById("deckList");
+      list.innerHTML = "";
 
       if (!items.length) {
-        grid.innerHTML = `<div class="empty" style="grid-column:1/-1;">No tracks match your current filters.</div>`;
+        list.innerHTML = `<div class="empty">No tracks match your current filters.</div>`;
         return;
       }
 
@@ -531,43 +574,42 @@
         const st = state.fileStatus[item.id] || "unchecked";
         const isPinned = state.pinned.includes(item.id);
         const vol = Math.round(getVolume(item.id) * 100);
+        const catColor = CATEGORY_COLORS[item.category] || "#93a4b5";
 
-        const card = document.createElement("div");
-        card.className = "card" + (isPlaying ? " playing" : "");
-        card.innerHTML = `
-          <div class="card-top">
-            <div>
-              <div class="card-title">${item.name}</div>
-              <div class="card-file">${item.file}</div>
+        const row = document.createElement("div");
+        row.className = "row-card" + (isPlaying ? " playing" : "");
+        row.innerHTML = `
+          <div class="row-meta">
+            <div class="row-title-line">
+              <span class="card-title">${item.name}</span>
+              <span class="badge" style="border-color:${catColor}66;color:${catColor}">${item.category}</span>
+              <span class="badge">${item.mode === "loop" ? "Loop" : "One-Shot"}</span>
+              <span class="badge status ${st === "ok" ? "ok" : st === "missing" ? "missing" : st === "checking" ? "checking" : ""}">${st}</span>
             </div>
-            <span class="badge status ${st === "ok" ? "ok" : st === "missing" ? "missing" : st === "checking" ? "checking" : ""}">${st}</span>
+            <div class="card-file">${item.file}</div>
           </div>
-          <div class="badges">
-            <span class="badge" style="border-color:${CATEGORY_COLORS[item.category]}66;color:${CATEGORY_COLORS[item.category]}">${item.category}</span>
-            <span class="badge">${item.mode === "loop" ? "Loop" : "One-Shot"}</span>
-          </div>
-          <div class="slider-row">
+          <div class="row-vol slider-row">
             <div class="slider-head"><span>Volume</span><span>${vol}%</span></div>
             <input type="range" min="0" max="100" value="${vol}" />
           </div>
-          <div class="card-actions">
+          <div class="row-actions">
             <button class="btn small ${isPlaying ? "primary" : ""}" type="button">${isPlaying ? "Stop" : "Play"}</button>
             <button class="btn small" type="button">${isPinned ? "Pinned" : "Pin"}</button>
           </div>
         `;
 
-        const slider = card.querySelector('input[type="range"]');
-        const volLabel = card.querySelector(".slider-head span:last-child");
+        const slider = row.querySelector('input[type="range"]');
+        const volLabel = row.querySelector(".slider-head span:last-child");
         slider.addEventListener("input", () => {
           volLabel.textContent = `${slider.value}%`;
           setTrackVolume(item.id, Number(slider.value) / 100);
         });
 
-        const [playBtn, pinBtn] = card.querySelectorAll(".card-actions button");
+        const [playBtn, pinBtn] = row.querySelectorAll(".row-actions button");
         playBtn.addEventListener("click", () => togglePlay(item.id));
         pinBtn.addEventListener("click", () => togglePin(item.id));
 
-        grid.appendChild(card);
+        list.appendChild(row);
       });
     }
 
@@ -596,7 +638,7 @@
             <div class="slider-head"><span>Volume</span><span>${vol}%</span></div>
             <input type="range" min="0" max="100" value="${vol}" />
           </div>
-          <div class="card-actions">
+          <div style="display:flex;gap:6px;">
             <button class="btn small ${isPlaying ? "primary" : ""}" type="button">${isPlaying ? "Stop" : "Play"}</button>
             <button class="btn small danger" type="button">Unpin</button>
           </div>
@@ -607,7 +649,7 @@
           label.textContent = `${slider.value}%`;
           setTrackVolume(item.id, Number(slider.value) / 100);
         });
-        const [playBtn, unpinBtn] = row.querySelectorAll(".card-actions button");
+        const [playBtn, unpinBtn] = row.querySelectorAll("button");
         playBtn.addEventListener("click", () => togglePlay(item.id));
         unpinBtn.addEventListener("click", () => togglePin(item.id));
         list.appendChild(row);
@@ -634,6 +676,11 @@
     });
     document.getElementById("allCategoriesBtn").addEventListener("click", () => {
       state.categories = new Set(Object.keys(CATEGORY_COLORS));
+      renderCategoryChips();
+      renderDeck();
+    });
+    document.getElementById("noneCategoriesBtn").addEventListener("click", () => {
+      state.categories.clear();
       renderCategoryChips();
       renderDeck();
     });
